@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Tailwind CSS Basics: Learn by Playing</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js"></script>
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
+      }
+      body {
+        margin: 0;
+        background: #fff;
+        color: #0f172a;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.9em;
+        background: rgba(13, 148, 136, 0.14);
+        padding: 0.1em 0.35em;
+        border-radius: 0.3em;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0b1220;
+          color: #e2e8f0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const CARD =
+        "rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60";
+      const CODE =
+        "block overflow-x-auto whitespace-pre rounded-lg bg-slate-900 p-3 font-mono text-xs text-teal-200";
+      const MUTED = "text-slate-600 dark:text-slate-300";
+      const BTN =
+        "rounded-lg bg-teal-600 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-700";
+      const SRC =
+        "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js";
+      const FRAME_HEAD =
+        '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><scr' +
+        'ipt src="' +
+        SRC +
+        '"></scr' +
+        'ipt></head><body class="p-4" style="margin:0;background:#fff;color:#0f172a">';
+      const frame = (el, html) => {
+        el.srcdoc = FRAME_HEAD + html + "</body></html>";
+      };
+      const section = (id, title, intro, body) =>
+        `<section id="${id}" class="mx-auto w-full max-w-5xl px-4 py-10"><h2 class="text-2xl font-bold text-teal-700 dark:text-teal-300 sm:text-3xl">${title}</h2><p class="mt-2 max-w-3xl ${MUTED}">${intro}</p><div class="mt-6">${body}</div></section>`;
+      async function copy(text, btn) {
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "Copied";
+        } catch (e) {
+          btn.textContent = "Select and copy";
+        }
+        setTimeout(() => (btn.textContent = "Copy"), 1500);
+      }
+
+      const steps = [
+        [
+          "1",
+          "You write classes",
+          "Put small utility classes on an element, like <code>p-4</code> or <code>bg-teal-600</code>.",
+        ],
+        [
+          "2",
+          "Tailwind scans",
+          "It reads your files and finds every class name you actually used.",
+        ],
+        [
+          "3",
+          "CSS is generated",
+          "It builds only the CSS for those classes. Nothing unused is shipped.",
+        ],
+      ];
+      const css1 =
+        '<style>\n.btn {\n  padding: 0.5rem 1rem;\n  background: #0d9488;\n  color: white;\n  border-radius: 0.5rem;\n  font-weight: 600;\n}\n</style>\n<button class="btn">Save</button>';
+      const tw1 =
+        '<button class="px-4 py-2 bg-teal-600\n  text-white rounded-lg font-semibold">\n  Save\n</button>';
+      const rules = [
+        ["p-4", "padding: 1rem"],
+        ["text-xl", "font-size: 1.25rem; line-height: 1.75rem"],
+        ["bg-teal-600", "background-color: teal shade 600"],
+        ["rounded-lg", "border-radius: 0.5rem"],
+        ["flex", "display: flex"],
+        ["font-bold", "font-weight: 700"],
+        ["w-full", "width: 100%"],
+        ["hidden", "display: none"],
+      ];
+      const how = `
+<div class="grid gap-4 md:grid-cols-3">${steps.map(([n, t, d]) => `<div class="${CARD}"><div class="flex h-9 w-9 items-center justify-center rounded-full bg-teal-600 font-bold text-white">${n}</div><h3 class="mt-3 font-semibold">${t}</h3><p class="mt-1 text-sm ${MUTED}">${d}</p></div>`).join("")}</div>
+<h3 class="mt-8 text-lg font-semibold">Normal CSS or Tailwind: same button</h3>
+<div class="mt-3 grid gap-4 md:grid-cols-2">
+  <div class="${CARD}"><p class="mb-2 text-sm font-semibold">Normal CSS (a separate rule you name)</p><code class="${CODE}">${esc(css1)}</code><div class="mt-3"><button style="padding:.5rem 1rem;background:#0d9488;color:#fff;border-radius:.5rem;font-weight:600;border:0">Save</button></div></div>
+  <div class="${CARD}"><p class="mb-2 text-sm font-semibold">Tailwind (classes on the element)</p><code class="${CODE}">${esc(tw1)}</code><div class="mt-3"><button class="px-4 py-2 bg-teal-600 text-white rounded-lg font-semibold">Save</button></div></div>
+</div>
+<h3 class="mt-8 text-lg font-semibold">One class equals one CSS rule</h3>
+<div class="mt-3 overflow-x-auto"><table class="w-full min-w-[28rem] text-left text-sm"><thead><tr class="border-b border-slate-300 dark:border-slate-600"><th class="py-2 pr-4">Class</th><th class="py-2">What it writes</th></tr></thead><tbody>${rules.map(([c, r]) => `<tr class="border-b border-slate-200 dark:border-slate-700"><td class="py-2 pr-4"><code>${c}</code></td><td class="py-2 ${MUTED}">${r}</td></tr>`).join("")}</tbody></table></div>
+<h3 class="mt-8 text-lg font-semibold">Anatomy of a class name</h3>
+<div class="mt-3 ${CARD}"><div class="overflow-x-auto"><code class="whitespace-nowrap text-lg"><span class="text-rose-500">md:</span><span class="text-amber-600">hover:</span><span class="text-teal-600">bg</span>-<span class="text-sky-500">teal-600</span></code></div>
+<ul class="mt-3 space-y-1 text-sm ${MUTED}"><li><b class="text-rose-500">md:</b> screen size: only from 768 px and wider</li><li><b class="text-amber-600">hover:</b> state: only while the mouse is over it</li><li><b class="text-teal-600">bg</b> the property (background colour)</li><li><b class="text-sky-500">teal-600</b> the value (colour teal, shade 600)</li></ul></div>`;
+
+      const why = [
+        [
+          "No naming",
+          "You never invent class names like <code>.card-wrapper-inner</code>.",
+        ],
+        [
+          "Change in place",
+          "Styling lives next to the element. Edit one line, see one change.",
+        ],
+        [
+          "Consistent design",
+          "Spacing, sizes and colours come from a shared scale, so pages look uniform.",
+        ],
+        [
+          "Small CSS files",
+          "Only the classes you use end up in the final file.",
+        ],
+        [
+          "Mobile first built in",
+          "Prefixes like <code>md:</code> and <code>lg:</code> make responsive layouts easy.",
+        ],
+        [
+          "Reusable with components",
+          "In React you write the long class list once inside a component.",
+        ],
+      ];
+      const whyHtml = `<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${why.map(([t, d]) => `<div class="${CARD}"><h3 class="font-semibold text-teal-700 dark:text-teal-300">${t}</h3><p class="mt-1 text-sm ${MUTED}">${d}</p></div>`).join("")}</div>
+<div class="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"><b>Honest trade offs:</b> class lists get long, and you must learn the class names. Editor help (Tailwind CSS IntelliSense) and components solve most of this.</div>`;
+
+      const DATA = [
+        ["Spacing", "p-4", "padding: 1rem"],
+        ["Spacing", "px-6", "left and right padding: 1.5rem"],
+        ["Spacing", "py-2", "top and bottom padding: 0.5rem"],
+        ["Spacing", "m-4", "margin: 1rem"],
+        ["Spacing", "mt-8", "margin top: 2rem"],
+        ["Spacing", "gap-4", "space between flex or grid items: 1rem"],
+        ["Sizing", "w-full", "width: 100%"],
+        ["Sizing", "w-1/2", "width: 50%"],
+        ["Sizing", "max-w-xs", "max width: 20rem"],
+        ["Sizing", "h-32", "height: 8rem"],
+        ["Sizing", "min-h-24", "min height: 6rem"],
+        ["Text", "text-sm", "font size: 0.875rem"],
+        ["Text", "text-2xl", "font size: 1.5rem"],
+        ["Text", "font-bold", "font weight: 700"],
+        ["Text", "italic", "font style: italic"],
+        ["Text", "uppercase", "text transform: uppercase"],
+        ["Text", "tracking-widest", "letter spacing: 0.1em"],
+        ["Text", "text-center", "text align: center"],
+        ["Text", "underline", "underlined text"],
+        ["Color", "text-white", "text colour: white"],
+        ["Color", "text-teal-700", "text colour: teal 700"],
+        ["Color", "bg-teal-600", "background: teal 600"],
+        ["Color", "bg-amber-300", "background: amber 300"],
+        ["Color", "bg-slate-900", "background: slate 900"],
+        ["Color", "bg-rose-500/50", "rose 500 at 50% opacity"],
+        ["Shape", "border", "border width: 1px"],
+        ["Shape", "border-4", "border width: 4px"],
+        ["Shape", "border-rose-500", "border colour: rose 500"],
+        ["Shape", "rounded-xl", "border radius: 0.75rem"],
+        ["Shape", "rounded-full", "border radius: 9999px"],
+        ["Shape", "shadow-lg", "large box shadow"],
+        ["Shape", "ring-4", "4px ring around the box"],
+        ["Layout", "flex", "display: flex"],
+        ["Layout", "flex-col", "stack items in a column"],
+        ["Layout", "items-center", "align items: center"],
+        ["Layout", "justify-between", "space items to the edges"],
+        ["Layout", "grid", "display: grid"],
+        ["Layout", "grid-cols-3", "three equal columns"],
+        ["Layout", "hidden", "display: none"],
+      ];
+      const cats = [...new Set(DATA.map((d) => d[0]))];
+      let cat = cats[0];
+      const on = new Set();
+      const explore = `
+<div class="${CARD}"><p class="mb-2 text-sm font-semibold">Live box. Tap classes below to switch them on and off.</p>
+  <div class="rounded-xl bg-slate-200/60 p-3 dark:bg-slate-700/40"><div id="demo"><div class="rounded border border-slate-400/70 px-3 py-2">Box 1</div><div class="rounded border border-slate-400/70 px-3 py-2">Box 2</div><div class="rounded border border-slate-400/70 px-3 py-2">Box 3</div></div></div>
+  <code id="out" class="${CODE} mt-3"></code>
+  <div class="mt-2 flex gap-2"><button id="copyOut" class="${BTN}">Copy</button><button id="resetOut" class="rounded-lg bg-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-300">Reset</button></div></div>
+<div id="tabs" class="mt-4 flex flex-wrap gap-2"></div>
+<div id="chips" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"></div>`;
+      function renderExplore() {
+        $("#tabs").innerHTML = cats
+          .map(
+            (c) =>
+              `<button data-cat="${c}" class="rounded-full px-3 py-1.5 text-sm font-medium ${c === cat ? "bg-teal-600 text-white" : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200"}">${c}</button>`,
+          )
+          .join("");
+        $("#chips").innerHTML = DATA.filter((d) => d[0] === cat)
+          .map(
+            (d) =>
+              `<button data-cls="${d[1]}" class="rounded-lg border p-2 text-left ${on.has(d[1]) ? "border-teal-600 bg-teal-600 text-white" : "border-slate-300 bg-white text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"}"><span class="block font-mono text-sm font-semibold">${d[1]}</span><span class="block text-xs opacity-80">${d[2]}</span></button>`,
+          )
+          .join("");
+        const list = [...on].join(" ");
+        $("#demo").className = "transition-all " + list;
+        $("#out").textContent = '<div class="' + list + '">';
+      }
+
+      let sp = { p: "p", n: 4 };
+      const spacing = `
+<div class="${CARD}"><div id="spBtns" class="flex flex-wrap gap-2">${[
+        ["p", "Padding"],
+        ["m", "Margin"],
+        ["gap", "Gap"],
+      ]
+        .map(
+          ([k, l]) =>
+            `<button data-p="${k}" class="rounded-full px-3 py-1.5 text-sm font-medium"></button>`,
+        )
+        .join("")}</div>
+<label class="mt-4 block text-sm font-medium">Number: <b id="spN"></b><input id="spRange" type="range" min="0" max="16" value="4" class="mt-2 w-full accent-teal-600"></label>
+<p id="spRead" class="mt-3 font-mono text-sm"></p>
+<div id="spVis" class="mt-4 overflow-x-auto"></div></div>
+<p class="mt-3 text-sm ${MUTED}">The rule: <b>1 unit = 0.25rem = 4px</b>. So <code>p-4</code> is 16px, <code>p-8</code> is 32px and <code>p-12</code> is 48px. It works the same for margin, gap, width and height.</p>`;
+      function renderSpacing() {
+        const { p, n } = sp,
+          cls = p + "-" + n,
+          box = '<div class="rounded bg-teal-600 px-3 py-2 text-white">';
+        $("#spBtns")
+          .querySelectorAll("button")
+          .forEach((b, i) => {
+            const k = ["p", "m", "gap"][i];
+            b.textContent = ["Padding", "Margin", "Gap"][i];
+            b.className =
+              "rounded-full px-3 py-1.5 text-sm font-medium " +
+              (k === p
+                ? "bg-teal-600 text-white"
+                : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200");
+          });
+        $("#spN").textContent = n;
+        $("#spRead").textContent =
+          cls +
+          "  =  " +
+          n +
+          " x 0.25rem  =  " +
+          n * 0.25 +
+          "rem  =  " +
+          n * 4 +
+          "px";
+        $("#spVis").innerHTML =
+          p === "p"
+            ? `<div class="inline-block rounded bg-teal-200 ${cls}">${box}Content</div></div>`
+            : p === "m"
+              ? `<div class="flex rounded bg-slate-200 dark:bg-slate-700"><div class="rounded bg-teal-600 px-3 py-2 text-white ${cls}">Content</div></div>`
+              : `<div class="flex ${cls}">${[1, 2, 3].map((i) => box + i + "</div>").join("")}</div>`;
+      }
+
+      const bp = [
+        ["(none)", "0px", "Phones. Start here."],
+        ["sm:", "640px", "Large phones"],
+        ["md:", "768px", "Tablets"],
+        ["lg:", "1024px", "Laptops"],
+        ["xl:", "1280px", "Desktops"],
+      ];
+      const gridHtml =
+        '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">\n' +
+        [1, 2, 3, 4]
+          .map(
+            (i) =>
+              '  <div class="rounded-xl bg-teal-100 p-6 text-center font-bold">' +
+              i +
+              "</div>",
+          )
+          .join("\n") +
+        "\n</div>";
+      const widths = [
+        ["320", "320px"],
+        ["640", "640px"],
+        ["768", "768px"],
+        ["1024", "1024px"],
+        ["100", "Full"],
+      ];
+      const responsive = `
+<div class="grid gap-4 md:grid-cols-2"><div class="${CARD}"><h3 class="font-semibold">Mobile first</h3><p class="mt-1 text-sm ${MUTED}">A class with no prefix applies to <b>every</b> screen. A prefix applies from that width <b>and up</b>. So write the phone layout first, then add changes for bigger screens.</p><code class="${CODE} mt-3">grid-cols-1 sm:grid-cols-2 lg:grid-cols-4</code><p class="mt-2 text-sm ${MUTED}">1 column on a phone, 2 from 640px, 4 from 1024px.</p></div>
+<div class="${CARD}"><table class="w-full text-left text-sm"><thead><tr class="border-b border-slate-300 dark:border-slate-600"><th class="py-1">Prefix</th><th>From</th><th>Device</th></tr></thead><tbody>${bp.map(([a, b, c]) => `<tr class="border-b border-slate-200 dark:border-slate-700"><td class="py-1"><code>${a}</code></td><td>${b}</td><td class="${MUTED}">${c}</td></tr>`).join("")}</tbody></table></div></div>
+<p class="mt-5 text-sm font-semibold">Resize test: pick a width and watch the grid change.</p>
+<div class="mt-2 flex flex-wrap gap-2">${widths.map(([w, l]) => `<button data-rw="${w}" class="${BTN}">${l}</button>`).join("")}</div>
+<div class="mt-3 overflow-x-auto rounded-xl border border-slate-300 bg-slate-100 p-2 dark:border-slate-600 dark:bg-slate-800"><iframe id="rframe" title="Responsive preview" class="h-72 w-full rounded bg-white" style="border:0"></iframe></div>
+<button id="toPlay" class="mt-3 ${BTN}">Edit this example in the playground</button>`;
+
+      const inp =
+        "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-300";
+      const states = [
+        [
+          "hover: and active:",
+          "Hover with a mouse, or press and hold on a phone.",
+          '<button class="rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white transition hover:bg-teal-700 active:scale-95">Press me</button>',
+        ],
+        [
+          "focus:",
+          "Click or tap into the field.",
+          '<input placeholder="Type here" class="' + inp + '">',
+        ],
+        [
+          "disabled:",
+          "A disabled button looks different.",
+          '<button disabled class="rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Disabled</button>',
+        ],
+        [
+          "group-hover:",
+          "Hover the card: a child reacts to its parent.",
+          '<div class="group cursor-pointer rounded-xl border border-slate-300 p-4 hover:border-teal-600"><p class="font-semibold">Hover this card</p><p class="text-sm text-slate-500 group-hover:text-teal-600">I change colour too.</p></div>',
+        ],
+      ];
+      const statesHtml = `<div class="grid gap-4 md:grid-cols-2">${states.map(([t, d, h]) => `<div class="${CARD}"><h3 class="font-semibold"><code>${t}</code></h3><p class="mb-3 mt-1 text-sm ${MUTED}">${d}</p><div class="rounded-lg bg-white p-3 text-slate-900">${h}</div><code class="${CODE} mt-3">${esc(h)}</code></div>`).join("")}</div>
+<p class="mt-4 text-sm ${MUTED}"><code>dark:</code> works the same way: <code>bg-white dark:bg-slate-900</code> uses the dark style when the device is in dark mode. This page uses it, so switch your device theme and look.</p>`;
+
+      const presets = {
+        Button:
+          '<button class="rounded-lg bg-teal-600 px-5 py-3 font-semibold text-white hover:bg-teal-700">Click me</button>',
+        Card: '<div class="mx-auto max-w-sm rounded-2xl border border-slate-200 p-6 shadow-md">\n  <h3 class="text-xl font-bold">Campus Card</h3>\n  <p class="mt-2 text-slate-600">Edit the classes and watch this change.</p>\n  <button class="mt-4 rounded-lg bg-teal-600 px-4 py-2 text-white">Open</button>\n</div>',
+        Grid: gridHtml,
+        Navbar:
+          '<nav class="flex items-center justify-between rounded-xl bg-teal-700 px-4 py-3 text-white">\n  <span class="text-lg font-bold">CampusHub</span>\n  <div class="hidden gap-4 md:flex"><a href="#">Features</a><a href="#">Login</a></div>\n  <button class="rounded-lg bg-white/20 px-3 py-1 md:hidden">Menu</button>\n</nav>',
+        Form:
+          '<form class="mx-auto flex max-w-sm flex-col gap-3">\n  <input placeholder="Email" class="' +
+          inp +
+          '">\n  <input placeholder="Password" type="password" class="' +
+          inp +
+          '">\n  <button class="rounded-lg bg-teal-600 py-3 font-semibold text-white">Log in</button>\n</form>',
+      };
+      const tasks = [
+        "Make the button red and bigger.",
+        "Give the card a bigger shadow and rounder corners.",
+        "Make the grid 3 columns from md: instead of 4 columns from lg:.",
+        "Add a hover: effect to every card in the grid.",
+        "Make the navbar menu appear on desktop instead of the Menu button.",
+      ];
+      const play = `
+<div class="flex flex-wrap gap-2">${Object.keys(presets)
+        .map(
+          (k) =>
+            `<button data-pre="${k}" class="rounded-full bg-slate-200 px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-300">${k}</button>`,
+        )
+        .join("")}</div>
+<div class="mt-3 grid gap-4 lg:grid-cols-2">
+  <textarea id="code" spellcheck="false" class="h-72 w-full rounded-xl border border-slate-300 bg-slate-900 p-3 font-mono text-sm text-teal-100 outline-none focus:ring-2 focus:ring-teal-400"></textarea>
+  <div><div class="mb-2 flex flex-wrap gap-2">${widths.map(([w, l]) => `<button data-pw="${w}" class="rounded-lg bg-slate-200 px-2 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-300">${l}</button>`).join("")}</div>
+  <div class="overflow-x-auto rounded-xl border border-slate-300 bg-slate-100 p-2 dark:border-slate-600 dark:bg-slate-800"><iframe id="pframe" title="Playground preview" class="h-72 w-full rounded bg-white" style="border:0"></iframe></div></div>
+</div>
+<h3 class="mt-6 font-semibold">Challenges</h3><ol class="mt-2 list-decimal space-y-1 pl-5 text-sm ${MUTED}">${tasks.map((t) => `<li>${t}</li>`).join("")}</ol>`;
+
+      const setup = `<div class="grid gap-4 md:grid-cols-2"><div class="${CARD}"><h3 class="font-semibold">In a Vite project</h3><code class="${CODE} mt-2">npm install tailwindcss @tailwindcss/vite
+
+/* vite.config.js */
+import tailwindcss from "@tailwindcss/vite";
+plugins: [react(), tailwindcss()]
+
+/* src/index.css */
+@import "tailwindcss";</code></div>
+<div class="${CARD}"><h3 class="font-semibold">Good to know</h3><ul class="mt-2 list-disc space-y-1 pl-5 text-sm ${MUTED}"><li>This page uses a browser build that compiles classes live. It is for learning only, not for real websites.</li><li>Tailwind 4 needs no <code>tailwind.config.js</code>. Custom colours go in CSS with <code>@theme</code>.</li><li>Install the VS Code extension <b>Tailwind CSS IntelliSense</b>: hover a class to see its CSS.</li><li>Full list of classes: <a class="font-semibold text-teal-700 underline dark:text-teal-300" href="https://tailwindcss.com/docs" target="_blank" rel="noopener">tailwindcss.com/docs</a></li></ul></div></div>`;
+
+      const nav = [
+        ["how", "How it works"],
+        ["why", "Why"],
+        ["explore", "Class explorer"],
+        ["spacing", "Spacing lab"],
+        ["responsive", "Responsive"],
+        ["states", "States"],
+        ["play", "Playground"],
+        ["setup", "Use it"],
+      ];
+      $("#app").innerHTML = `
+<nav class="sticky z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-700 dark:bg-slate-900/90" style="top:env(safe-area-inset-top,0px)"><div class="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2 py-2">${nav.map(([id, l]) => `<a href="#${id}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 dark:text-slate-200 dark:hover:bg-slate-800">${l}</a>`).join("")}</div></nav>
+<header class="bg-linear-to-b from-teal-50 to-white dark:from-slate-800 dark:to-slate-900"><div class="mx-auto max-w-5xl px-4 py-12 sm:py-16"><p class="inline-block rounded-full bg-teal-100 px-3 py-1 text-sm font-semibold text-teal-800">Interactive guide</p><h1 class="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">Tailwind CSS basics</h1><p class="mt-3 max-w-2xl text-lg ${MUTED}">Learn by clicking, sliding and typing. Every demo on this page is live, and the page itself is styled with Tailwind.</p></div></header>
+${section("how", "How it works", "Tailwind gives you tiny single purpose classes. You combine them to build any design without writing CSS files.", how)}
+${section("why", "Why use it", "The reasons teams choose utility classes, and the honest downsides.", whyHtml)}
+${section("explore", "Class explorer", "Pick a category, tap classes to apply them to the live box, and see the CSS each one writes.", explore)}
+${section("spacing", "Spacing lab", "Padding, margin and gap all use the same number scale.", spacing)}
+${section("responsive", "Responsive design", "Prefixes decide at which screen width a class turns on.", responsive)}
+${section("states", "States", "Prefixes can also react to what the user is doing.", statesHtml)}
+${section("play", "Playground", "Type any HTML with Tailwind classes. The preview updates as you type. Try the challenges below.", play)}
+${section("setup", "Use it in a real project", "How this connects to your React app.", setup)}
+<footer class="px-4 py-8 text-center text-sm ${MUTED}"></footer>`;
+
+      $("#explore").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.id === "copyOut") return copy($("#out").textContent, b);
+        if (b.id === "resetOut") on.clear();
+        if (b.dataset.cat) cat = b.dataset.cat;
+        if (b.dataset.cls)
+          on.has(b.dataset.cls)
+            ? on.delete(b.dataset.cls)
+            : on.add(b.dataset.cls);
+        renderExplore();
+      });
+      $("#spBtns").addEventListener("click", (e) => {
+        const i = [...$("#spBtns").children].indexOf(
+          e.target.closest("button"),
+        );
+        if (i > -1) {
+          sp.p = ["p", "m", "gap"][i];
+          renderSpacing();
+        }
+      });
+      $("#spRange").addEventListener("input", (e) => {
+        sp.n = Number(e.target.value);
+        renderSpacing();
+      });
+      const setW = (fr, w) =>
+        (fr.style.width = w === "100" ? "100%" : w + "px");
+      $("#responsive").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.rw) setW($("#rframe"), b.dataset.rw);
+        if (b.id === "toPlay") {
+          $("#code").value = gridHtml;
+          frame($("#pframe"), gridHtml);
+          $("#play").scrollIntoView();
+        }
+      });
+      let timer;
+      $("#code").addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => frame($("#pframe"), $("#code").value), 250);
+      });
+      $("#play").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.pre) {
+          $("#code").value = presets[b.dataset.pre];
+          frame($("#pframe"), presets[b.dataset.pre]);
+        }
+        if (b.dataset.pw) setW($("#pframe"), b.dataset.pw);
+      });
+      renderExplore();
+      renderSpacing();
+      frame($("#rframe"), gridHtml);
+      $("#code").value = presets.Card;
+      frame($("#pframe"), presets.Card);
+    </script>
+  </body>
+</html>
